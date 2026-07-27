@@ -1,11 +1,23 @@
 {
   "resources": {
     "models": {
+      "wall": {
+        "path": "wall/Wall_Modular.fbx",
+        "flip_uvs": false
+      },
+      "floor": {
+        "path": "floor/Floor_Modular.fbx",
+        "flip_uvs": false
+      },
+      "torch": {
+        "path": "torch/Torch.fbx",
+        "flip_uvs": false
+      }
     }
   },
   "window": {
     "height": 600,
-    "title": "Hello, window!",
+    "title": "MATF RG Projekat - Aleksa",
     "width": 800
   }
 }
