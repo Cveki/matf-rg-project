@@ -12,6 +12,18 @@
       "torch": {
         "path": "torch/Torch.fbx",
         "flip_uvs": false
+      },
+      "wall_textured": {
+        "path": "wall_textured/wall.obj",
+        "flip_uvs": false
+      },
+      "floor_textured": {
+        "path": "floor_textured/floor_tile_large.obj",
+        "flip_uvs": false
+      },
+      "torch_textured": {
+        "path": "torch_textured/torch_lit.obj",
+        "flip_uvs": false
       }
     }
   },

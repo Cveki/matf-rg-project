@@ -5,12 +5,17 @@
 
 namespace app {
 namespace {
-const glm::vec3 TORCH_POSITION = glm::vec3(1.5f, 1.0f, -2.0f);
+const float ROOM_HALF = 4.0f;
+const float WALL_STRETCH = 2.0f;
+const glm::vec3 TORCH1_POSITION = glm::vec3(-3.0f, 0.3f, -3.0f);
+const glm::vec3 TORCH2_POSITION = glm::vec3(3.0f, 0.3f, 3.0f);
 }
 
 void MainController::initialize() {
     engine::graphics::OpenGL::enable_depth_testing();
     engine::core::Controller::get<engine::platform::PlatformController>()->set_enable_cursor(false);
+    auto camera = engine::core::Controller::get<engine::graphics::GraphicsController>()->camera();
+    camera->Position = glm::vec3(0.0f, 1.5f, 0.0f);
 }
 
 bool MainController::loop() {
@@ -47,14 +52,18 @@ void MainController::draw_scene() {
     shader->set_mat4("view", camera->view_matrix());
     shader->set_vec3("viewPos", camera->Position);
 
-    // Point light - pozicija baklje
-    shader->set_vec3("pointLight.position", TORCH_POSITION);
-    shader->set_vec3("pointLight.color", glm::vec3(1.0f, 0.6f, 0.2f));// narandzasta, kao vatra
-    shader->set_float("pointLight.constant", 1.0f);
-    shader->set_float("pointLight.linear", 0.09f);
-    shader->set_float("pointLight.quadratic", 0.032f);
+    shader->set_vec3("pointLight1.position", TORCH1_POSITION);
+    shader->set_vec3("pointLight1.color", glm::vec3(1.0f, 0.6f, 0.2f));
+    shader->set_float("pointLight1.constant", 1.0f);
+    shader->set_float("pointLight1.linear", 0.09f);
+    shader->set_float("pointLight1.quadratic", 0.032f);
 
-    // Spot light - "baterijska lampa" koja prati kameru
+    shader->set_vec3("pointLight2.position", TORCH2_POSITION);
+    shader->set_vec3("pointLight2.color", glm::vec3(1.0f, 0.6f, 0.2f));
+    shader->set_float("pointLight2.constant", 1.0f);
+    shader->set_float("pointLight2.linear", 0.09f);
+    shader->set_float("pointLight2.quadratic", 0.032f);
+
     shader->set_vec3("spotLight.position", camera->Position);
     shader->set_vec3("spotLight.direction", camera->Front);
     shader->set_vec3("spotLight.color", glm::vec3(1.0f, 1.0f, 1.0f));
@@ -64,24 +73,33 @@ void MainController::draw_scene() {
     shader->set_float("spotLight.linear", 0.09f);
     shader->set_float("spotLight.quadratic", 0.032f);
 
-    // Pod
-    auto floor = resources->model("floor");
-    shader->set_vec3("objectColor", glm::vec3(0.5f, 0.5f, 0.5f));
-    shader->set_mat4("model", glm::mat4(1.0f));
-    floor->draw(shader);
+    auto floor = resources->model("floor_textured");
+    auto wall = resources->model("wall_textured");
+    auto torch = resources->model("torch_textured");
 
-    // Zid
-    auto wall = resources->model("wall");
-    shader->set_vec3("objectColor", glm::vec3(0.6f, 0.6f, 0.65f));
-    glm::mat4 wall_transform = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -2.0f));
-    shader->set_mat4("model", wall_transform);
-    wall->draw(shader);
+    for (float x : {-2.0f, 2.0f}) {
+        for (float z : {-2.0f, 2.0f}) {
+            glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(x, 0.0f, z));
+            shader->set_mat4("model", model);
+            floor->draw(shader);
+        }
+    }
 
-    // Baklja - vizuelni marker gde je point light
-    auto torch = resources->model("torch");
-    shader->set_vec3("objectColor", glm::vec3(0.3f, 0.2f, 0.1f));
-    glm::mat4 torch_transform = glm::translate(glm::mat4(1.0f), TORCH_POSITION);
-    shader->set_mat4("model", torch_transform);
+    for (int side = 0; side < 4; ++side) {
+        float angle = glm::radians(90.0f * side);
+        glm::mat4 model = glm::rotate(glm::mat4(1.0f), angle, glm::vec3(0.0f, 1.0f, 0.0f));
+        model = glm::translate(model, glm::vec3(0.0f, 0.0f, ROOM_HALF));
+        model = glm::scale(model, glm::vec3(WALL_STRETCH, 1.0f, 1.0f));
+        shader->set_mat4("model", model);
+        wall->draw(shader);
+    }
+
+    glm::mat4 torch1_model = glm::translate(glm::mat4(1.0f), TORCH1_POSITION);
+    shader->set_mat4("model", torch1_model);
+    torch->draw(shader);
+
+    glm::mat4 torch2_model = glm::translate(glm::mat4(1.0f), TORCH2_POSITION);
+    shader->set_mat4("model", torch2_model);
     torch->draw(shader);
 }
 
