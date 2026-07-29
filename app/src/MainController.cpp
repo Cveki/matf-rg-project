@@ -7,8 +7,8 @@ namespace app {
 namespace {
 const float ROOM_HALF = 8.0f;
 const float TILE_OFFSETS[4] = {-6.0f, -2.0f, 2.0f, 6.0f};
-const glm::vec3 TORCH1_POSITION = glm::vec3(-6.0f, 0.3f, -6.0f);
-const glm::vec3 TORCH2_POSITION = glm::vec3(6.0f, 0.3f, 6.0f);
+const glm::vec3 TORCH1_POSITION = glm::vec3(-6.0f, 0.4f, -6.0f);
+const glm::vec3 TORCH2_POSITION = glm::vec3(6.0f, 0.4f, 6.0f);
 
 const glm::vec3 TRAP_TILE_POSITION = glm::vec3(6.0f, 0.0f, -6.0f);
 const float TRAP_WARNING_DELAY_SECONDS = 1.5f;
@@ -18,6 +18,22 @@ const float TRAP_SUNK_HOLD_SECONDS = 4.0f;
 const float TRAP_RECOVER_DURATION_SECONDS = 2.0f;
 const float TRAP_SINK_DEPTH = 3.5f;
 const glm::vec3 TRAP_WARNING_COLOR = glm::vec3(0.4f, 0.1f, 0.8f);
+
+const glm::vec3 RUBBLE_POSITION = glm::vec3(-5.5f, 0.0f, 6.5f);
+const float RUBBLE_SCALE = 0.55f;
+const glm::vec3 SWORD_SHIELD_POSITION = glm::vec3(-2.0f, 1.8f, -7.6f);
+const glm::vec3 TABLE_BROKEN_POSITION = glm::vec3(2.0f, 0.0f, 2.0f);
+const float TABLE_BROKEN_SCALE = 1.3f;
+const glm::vec3 BARRIER_POSITION = glm::vec3(-7.6f, 0.0f, 0.0f);
+const glm::vec3 COIN_STACK_POSITIONS[3] = {
+        glm::vec3(4.5f, 0.0f, -6.0f),
+        glm::vec3(6.0f, 0.0f, -4.5f),
+        glm::vec3(7.0f, 0.0f, -7.0f)};
+
+const int CRACKED_WALL_SIDE_A = 2;
+const float CRACKED_WALL_OFFSET_A = -6.0f;
+const int CRACKED_WALL_SIDE_B = 1;
+const float CRACKED_WALL_OFFSET_B = 6.0f;
 }
 
 void MainController::initialize() {
@@ -163,7 +179,14 @@ void MainController::draw_scene() {
 
     auto floor = resources->model("floor_textured");
     auto wall = resources->model("wall_textured");
+    auto wall_cracked = resources->model("wall_cracked_textured");
     auto torch = resources->model("torch_textured");
+    auto chest = resources->model("chest_textured");
+    auto rubble = resources->model("rubble_large_textured");
+    auto sword_shield = resources->model("sword_shield_broken_textured");
+    auto table_broken = resources->model("table_medium_broken_textured");
+    auto barrier = resources->model("barrier_textured");
+    auto coin_stack = resources->model("coin_stack_small_textured");
 
     for (float x : TILE_OFFSETS) {
         for (float z : TILE_OFFSETS) {
@@ -183,7 +206,13 @@ void MainController::draw_scene() {
             glm::mat4 model = glm::rotate(glm::mat4(1.0f), angle, glm::vec3(0.0f, 1.0f, 0.0f));
             model = glm::translate(model, glm::vec3(offset, 0.0f, ROOM_HALF));
             shader->set_mat4("model", model);
-            wall->draw(shader);
+            bool is_cracked = (side == CRACKED_WALL_SIDE_A && offset == CRACKED_WALL_OFFSET_A) ||
+                               (side == CRACKED_WALL_SIDE_B && offset == CRACKED_WALL_OFFSET_B);
+            if (is_cracked) {
+                wall_cracked->draw(shader);
+            } else {
+                wall->draw(shader);
+            }
         }
     }
 
@@ -194,6 +223,37 @@ void MainController::draw_scene() {
     glm::mat4 torch2_model = glm::translate(glm::mat4(1.0f), TORCH2_POSITION);
     shader->set_mat4("model", torch2_model);
     torch->draw(shader);
+
+    glm::vec3 chest_position = glm::vec3(TRAP_TILE_POSITION.x, m_trap_sink_offset, TRAP_TILE_POSITION.z);
+    glm::mat4 chest_model = glm::translate(glm::mat4(1.0f), chest_position);
+    shader->set_mat4("model", chest_model);
+    chest->draw(shader);
+
+    for (const auto &coin_pos : COIN_STACK_POSITIONS) {
+        glm::vec3 pos = glm::vec3(coin_pos.x, coin_pos.y + m_trap_sink_offset, coin_pos.z);
+        glm::mat4 coin_model = glm::translate(glm::mat4(1.0f), pos);
+        shader->set_mat4("model", coin_model);
+        coin_stack->draw(shader);
+    }
+
+    glm::mat4 rubble_model = glm::translate(glm::mat4(1.0f), RUBBLE_POSITION);
+    rubble_model = glm::scale(rubble_model, glm::vec3(RUBBLE_SCALE));
+    shader->set_mat4("model", rubble_model);
+    rubble->draw(shader);
+
+    glm::mat4 sword_shield_model = glm::translate(glm::mat4(1.0f), SWORD_SHIELD_POSITION);
+    shader->set_mat4("model", sword_shield_model);
+    sword_shield->draw(shader);
+
+    glm::mat4 table_broken_model = glm::translate(glm::mat4(1.0f), TABLE_BROKEN_POSITION);
+    table_broken_model = glm::scale(table_broken_model, glm::vec3(TABLE_BROKEN_SCALE));
+    shader->set_mat4("model", table_broken_model);
+    table_broken->draw(shader);
+
+    glm::mat4 barrier_model = glm::translate(glm::mat4(1.0f), BARRIER_POSITION);
+    barrier_model = glm::rotate(barrier_model, glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+    shader->set_mat4("model", barrier_model);
+    barrier->draw(shader);
 }
 
 void MainController::update_camera() {

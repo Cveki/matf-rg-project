@@ -1,18 +1,6 @@
 {
   "resources": {
     "models": {
-      "wall": {
-        "path": "wall/Wall_Modular.fbx",
-        "flip_uvs": false
-      },
-      "floor": {
-        "path": "floor/Floor_Modular.fbx",
-        "flip_uvs": false
-      },
-      "torch": {
-        "path": "torch/Torch.fbx",
-        "flip_uvs": false
-      },
       "wall_textured": {
         "path": "wall_textured/wall.obj",
         "flip_uvs": false
@@ -24,6 +12,34 @@
       "torch_textured": {
         "path": "torch_textured/torch_lit.obj",
         "flip_uvs": false
+      },
+      "chest_textured": {
+        "path": "chest_textured/chest_gold.obj",
+        "flip_uvs": true
+      },
+      "rubble_large_textured": {
+        "path": "rubble_large_textured/rubble_large.obj",
+        "flip_uvs": true
+      },
+      "sword_shield_broken_textured": {
+        "path": "sword_shield_broken_textured/sword_shield_broken.obj",
+        "flip_uvs": true
+      },
+      "wall_cracked_textured": {
+        "path": "wall_cracked_textured/wall_cracked.obj",
+        "flip_uvs": true
+      },
+      "table_medium_broken_textured": {
+        "path": "table_medium_broken_textured/table_medium_broken.obj",
+        "flip_uvs": true
+      },
+      "barrier_textured": {
+        "path": "barrier_textured/barrier.obj",
+        "flip_uvs": true
+      },
+      "coin_stack_small_textured": {
+        "path": "coin_stack_small_textured/coin_stack_small.obj",
+        "flip_uvs": true
       }
     }
   },
