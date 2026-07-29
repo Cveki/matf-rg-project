@@ -72,7 +72,7 @@ void main() {
     vec3 normal = normalize(Normal);
     vec3 viewDir = normalize(viewPos - FragPos);
     vec3 texColor = texture(texture_diffuse1, TexCoords).rgb;
-    vec3 ambient = 0.15 * texColor;
+    vec3 ambient = 0.04 * texColor;
     vec3 light_contribution = calc_point_light(pointLight1, normal, FragPos, viewDir);
     light_contribution += calc_point_light(pointLight2, normal, FragPos, viewDir);
     light_contribution += calc_spot_light(spotLight, normal, FragPos, viewDir);
