@@ -24,7 +24,8 @@ const float RUBBLE_SCALE = 0.55f;
 const glm::vec3 SWORD_SHIELD_POSITION = glm::vec3(-2.0f, 1.8f, -7.6f);
 const glm::vec3 TABLE_BROKEN_POSITION = glm::vec3(2.0f, 0.0f, 2.0f);
 const float TABLE_BROKEN_SCALE = 1.3f;
-const glm::vec3 BARRIER_POSITION = glm::vec3(-7.6f, 0.0f, 0.0f);
+const glm::vec3 BARREL1_POSITION = glm::vec3(-6.9f, 0.0f, -1.3f);
+const glm::vec3 BARREL2_POSITION = glm::vec3(-6.9f, 0.0f, 1.3f);
 const glm::vec3 COIN_STACK_POSITIONS[3] = {
         glm::vec3(4.5f, 0.0f, -6.0f),
         glm::vec3(6.0f, 0.0f, -4.5f),
@@ -185,7 +186,8 @@ void MainController::draw_scene() {
     auto rubble = resources->model("rubble_large_textured");
     auto sword_shield = resources->model("sword_shield_broken_textured");
     auto table_broken = resources->model("table_medium_broken_textured");
-    auto barrier = resources->model("barrier_textured");
+    auto barrel1 = resources->model("barrel_large_textured");
+    auto barrel2 = resources->model("barrel_large_decorated_textured");
     auto coin_stack = resources->model("coin_stack_small_textured");
 
     for (float x : TILE_OFFSETS) {
@@ -250,10 +252,13 @@ void MainController::draw_scene() {
     shader->set_mat4("model", table_broken_model);
     table_broken->draw(shader);
 
-    glm::mat4 barrier_model = glm::translate(glm::mat4(1.0f), BARRIER_POSITION);
-    barrier_model = glm::rotate(barrier_model, glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-    shader->set_mat4("model", barrier_model);
-    barrier->draw(shader);
+    glm::mat4 barrel1_model = glm::translate(glm::mat4(1.0f), BARREL1_POSITION);
+    shader->set_mat4("model", barrel1_model);
+    barrel1->draw(shader);
+
+    glm::mat4 barrel2_model = glm::translate(glm::mat4(1.0f), BARREL2_POSITION);
+    shader->set_mat4("model", barrel2_model);
+    barrel2->draw(shader);
 }
 
 void MainController::update_camera() {

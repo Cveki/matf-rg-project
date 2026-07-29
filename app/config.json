@@ -33,12 +33,16 @@
         "path": "table_medium_broken_textured/table_medium_broken.obj",
         "flip_uvs": true
       },
-      "barrier_textured": {
-        "path": "barrier_textured/barrier.obj",
-        "flip_uvs": true
-      },
       "coin_stack_small_textured": {
         "path": "coin_stack_small_textured/coin_stack_small.obj",
+        "flip_uvs": true
+      },
+      "barrel_large_textured": {
+        "path": "barrel_large_textured/barrel_large.obj",
+        "flip_uvs": true
+      },
+      "barrel_large_decorated_textured": {
+        "path": "barrel_large_decorated_textured/barrel_large_decorated.obj",
         "flip_uvs": true
       }
     }
