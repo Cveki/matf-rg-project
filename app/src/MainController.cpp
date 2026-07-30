@@ -24,8 +24,9 @@ const float RUBBLE_SCALE = 0.55f;
 const glm::vec3 SWORD_SHIELD_POSITION = glm::vec3(-2.0f, 1.8f, -7.6f);
 const glm::vec3 TABLE_BROKEN_POSITION = glm::vec3(2.0f, 0.0f, 2.0f);
 const float TABLE_BROKEN_SCALE = 1.3f;
-const glm::vec3 BARREL1_POSITION = glm::vec3(-6.9f, 0.0f, -1.3f);
-const glm::vec3 BARREL2_POSITION = glm::vec3(-6.9f, 0.0f, 1.3f);
+const glm::vec3 BARREL1_POSITION = glm::vec3(-6.9f, 0.0f, -0.7f);
+const glm::vec3 BARREL2_POSITION = glm::vec3(-6.9f, 0.0f, 0.7f);
+const float BARREL_SCALE = 0.5f;
 const glm::vec3 COIN_STACK_POSITIONS[3] = {
         glm::vec3(4.5f, 0.0f, -6.0f),
         glm::vec3(6.0f, 0.0f, -4.5f),
@@ -253,10 +254,12 @@ void MainController::draw_scene() {
     table_broken->draw(shader);
 
     glm::mat4 barrel1_model = glm::translate(glm::mat4(1.0f), BARREL1_POSITION);
+    barrel1_model = glm::scale(barrel1_model, glm::vec3(BARREL_SCALE));
     shader->set_mat4("model", barrel1_model);
     barrel1->draw(shader);
 
     glm::mat4 barrel2_model = glm::translate(glm::mat4(1.0f), BARREL2_POSITION);
+    barrel2_model = glm::scale(barrel2_model, glm::vec3(BARREL_SCALE));
     shader->set_mat4("model", barrel2_model);
     barrel2->draw(shader);
 }
