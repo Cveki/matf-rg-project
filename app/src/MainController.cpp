@@ -1,3 +1,4 @@
+#include <app/GUIController.hpp>
 #include <app/MainController.hpp>
 #include <engine/core/Engine.hpp>
 #include <engine/graphics/GraphicsController.hpp>
@@ -70,7 +71,17 @@ void MainController::end_draw() {
     engine::core::Controller::get<engine::platform::PlatformController>()->swap_buffers();
 }
 
+void MainController::reset_trap() {
+    m_trap_state = TrapState::Idle;
+    m_trap_timer = 0.0f;
+    m_trap_sink_offset = 0.0f;
+}
+
 void MainController::update_trap() {
+    if (engine::core::Controller::get<GUIController>()->is_enabled()) {
+        return;
+    }
+
     auto platform = engine::core::Controller::get<engine::platform::PlatformController>();
     float dt = platform->dt();
 
@@ -265,6 +276,10 @@ void MainController::draw_scene() {
 }
 
 void MainController::update_camera() {
+    if (engine::core::Controller::get<GUIController>()->is_enabled()) {
+        return;
+    }
+
     auto platform = engine::core::Controller::get<engine::platform::PlatformController>();
     auto camera = engine::core::Controller::get<engine::graphics::GraphicsController>()->camera();
     float dt = platform->dt();

@@ -16,6 +16,8 @@ public:
     float spot_light_cutoff_degrees = 15.0f;
     float spot_light_outer_cutoff_degrees = 22.0f;
 
+    void reset_trap();
+
 private:
     enum class TrapState {
         Idle,

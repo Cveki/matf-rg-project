@@ -1,5 +1,4 @@
 matf_rg_engine
-
 CMakeLists.txt.user
 CMakeCache.txt
 CMakeFiles
@@ -20,3 +19,4 @@ engine/test/app/test-app
 app/APP
 .venv
 engine/libs/glfw/src
+app/imgui.ini
