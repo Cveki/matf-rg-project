@@ -6,37 +6,37 @@
 
 namespace app {
 namespace {
-const float ROOM_HALF = 8.0f;
-const float TILE_OFFSETS[4] = {-6.0f, -2.0f, 2.0f, 6.0f};
-const glm::vec3 TORCH1_POSITION = glm::vec3(-6.0f, 0.4f, -6.0f);
-const glm::vec3 TORCH2_POSITION = glm::vec3(6.0f, 0.4f, 6.0f);
+static const float ROOM_HALF = 8.0f;
+static const float TILE_OFFSETS[4] = {-6.0f, -2.0f, 2.0f, 6.0f};
+static const glm::vec3 TORCH1_POSITION = glm::vec3(-6.0f, 0.4f, -6.0f);
+static const glm::vec3 TORCH2_POSITION = glm::vec3(6.0f, 0.4f, 6.0f);
 
-const glm::vec3 TRAP_TILE_POSITION = glm::vec3(6.0f, 0.0f, -6.0f);
-const float TRAP_WARNING_DELAY_SECONDS = 1.5f;
-const float TRAP_SINK_DELAY_SECONDS = 2.0f;
-const float TRAP_SINK_DURATION_SECONDS = 1.5f;
-const float TRAP_SUNK_HOLD_SECONDS = 4.0f;
-const float TRAP_RECOVER_DURATION_SECONDS = 2.0f;
-const float TRAP_SINK_DEPTH = 3.5f;
-const glm::vec3 TRAP_WARNING_COLOR = glm::vec3(0.4f, 0.1f, 0.8f);
+static const glm::vec3 TRAP_TILE_POSITION = glm::vec3(6.0f, 0.0f, -6.0f);
+static const float TRAP_WARNING_DELAY_SECONDS = 1.5f;
+static const float TRAP_SINK_DELAY_SECONDS = 2.0f;
+static const float TRAP_SINK_DURATION_SECONDS = 1.5f;
+static const float TRAP_SUNK_HOLD_SECONDS = 4.0f;
+static const float TRAP_RECOVER_DURATION_SECONDS = 2.0f;
+static const float TRAP_SINK_DEPTH = 3.5f;
+static const glm::vec3 TRAP_WARNING_COLOR = glm::vec3(0.4f, 0.1f, 0.8f);
 
-const glm::vec3 RUBBLE_POSITION = glm::vec3(-5.5f, 0.0f, 6.5f);
-const float RUBBLE_SCALE = 0.55f;
-const glm::vec3 SWORD_SHIELD_POSITION = glm::vec3(-2.0f, 1.8f, -7.6f);
-const glm::vec3 TABLE_BROKEN_POSITION = glm::vec3(2.0f, 0.0f, 2.0f);
-const float TABLE_BROKEN_SCALE = 1.3f;
-const glm::vec3 BARREL1_POSITION = glm::vec3(-6.9f, 0.0f, -0.7f);
-const glm::vec3 BARREL2_POSITION = glm::vec3(-6.9f, 0.0f, 0.7f);
-const float BARREL_SCALE = 0.5f;
-const glm::vec3 COIN_STACK_POSITIONS[3] = {
+static const glm::vec3 RUBBLE_POSITION = glm::vec3(-5.5f, 0.0f, 6.5f);
+static const float RUBBLE_SCALE = 0.55f;
+static const glm::vec3 SWORD_SHIELD_POSITION = glm::vec3(-2.0f, 1.8f, -7.6f);
+static const glm::vec3 TABLE_BROKEN_POSITION = glm::vec3(2.0f, 0.0f, 2.0f);
+static const float TABLE_BROKEN_SCALE = 1.3f;
+static const glm::vec3 BARREL1_POSITION = glm::vec3(-6.9f, 0.0f, -0.7f);
+static const glm::vec3 BARREL2_POSITION = glm::vec3(-6.9f, 0.0f, 0.7f);
+static const float BARREL_SCALE = 0.5f;
+static const glm::vec3 COIN_STACK_POSITIONS[3] = {
         glm::vec3(4.5f, 0.0f, -6.0f),
         glm::vec3(6.0f, 0.0f, -4.5f),
         glm::vec3(7.0f, 0.0f, -7.0f)};
 
-const int CRACKED_WALL_SIDE_A = 2;
-const float CRACKED_WALL_OFFSET_A = -6.0f;
-const int CRACKED_WALL_SIDE_B = 1;
-const float CRACKED_WALL_OFFSET_B = 6.0f;
+static const int CRACKED_WALL_SIDE_A = 2;
+static const float CRACKED_WALL_OFFSET_A = -6.0f;
+static const int CRACKED_WALL_SIDE_B = 1;
+static const float CRACKED_WALL_OFFSET_B = 6.0f;
 }
 
 void MainController::initialize() {
