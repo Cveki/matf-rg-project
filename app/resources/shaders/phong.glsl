@@ -17,12 +17,14 @@ void main() {
 }
 //#shader fragment
 #version 330 core
-out vec4 FragColor;
+layout (location = 0) out vec4 FragColor;
+layout (location = 1) out vec4 BrightColor;
 in vec3 FragPos;
 in vec3 Normal;
 in vec2 TexCoords;
 uniform sampler2D texture_diffuse1;
 uniform vec3 viewPos;
+uniform float bloomThreshold;
 struct PointLight {
     vec3 position;
     vec3 color;
@@ -76,5 +78,12 @@ void main() {
     vec3 light_contribution = calc_point_light(pointLight1, normal, FragPos, viewDir);
     light_contribution += calc_point_light(pointLight2, normal, FragPos, viewDir);
     light_contribution += calc_spot_light(spotLight, normal, FragPos, viewDir);
-    FragColor = vec4(ambient + light_contribution * texColor, 1.0);
+    vec3 result = ambient + light_contribution * texColor;
+    FragColor = vec4(result, 1.0);
+    float brightness = dot(result, vec3(0.2126, 0.7152, 0.0722));
+    if (brightness > bloomThreshold) {
+        BrightColor = vec4(result, 1.0);
+    } else {
+        BrightColor = vec4(0.0, 0.0, 0.0, 1.0);
+    }
 }

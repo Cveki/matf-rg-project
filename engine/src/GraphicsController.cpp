@@ -1,4 +1,3 @@
-
 // clang-format off
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -33,6 +32,8 @@ void GraphicsController::initialize() {
     platform->register_platform_event_observer(std::make_unique<GraphicsPlatformEventObserver>(this));
     CHECKED_GL_CALL(glViewport, 0, 0, platform->window()->width(), platform->window()->height());
 
+    m_bloom.initialize(platform->window()->width(), platform->window()->height());
+
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO &io = ImGui::GetIO();
@@ -42,6 +43,7 @@ void GraphicsController::initialize() {
 }
 
 void GraphicsController::terminate() {
+    m_bloom.destroy();
     if (ImGui::GetCurrentContext()) {
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
@@ -55,6 +57,7 @@ void GraphicsPlatformEventObserver::on_window_resize(int width, int height) {
     m_graphics->orthographic_params().Right = static_cast<float>(width);
     m_graphics->orthographic_params().Top = static_cast<float>(height);
     CHECKED_GL_CALL(glViewport, 0, 0, width, height);
+    m_graphics->resize_bloom_buffers(width, height);
 }
 
 std::string_view GraphicsController::name() const {
@@ -83,7 +86,27 @@ void GraphicsController::draw_skybox(const resources::Shader *shader, const reso
     CHECKED_GL_CALL(glBindTexture, GL_TEXTURE_CUBE_MAP, skybox->texture());
     CHECKED_GL_CALL(glDrawArrays, GL_TRIANGLES, 0, 36);
     CHECKED_GL_CALL(glBindVertexArray, 0);
-    CHECKED_GL_CALL(glDepthFunc, GL_LESS);// set depth function back to default
+    CHECKED_GL_CALL(glDepthFunc, GL_LESS);
     CHECKED_GL_CALL(glBindTexture, GL_TEXTURE_CUBE_MAP, 0);
+}
+
+void GraphicsController::begin_bloom_capture() {
+    m_bloom.begin_capture();
+}
+
+void GraphicsController::end_bloom_capture() {
+    m_bloom.end_capture();
+}
+
+uint32_t GraphicsController::bloom_blur(const resources::Shader *blur_shader, int amount) {
+    return m_bloom.blur(blur_shader, amount);
+}
+
+void GraphicsController::draw_bloom_result(const resources::Shader *combine_shader, uint32_t blurred_bright_texture) {
+    m_bloom.render_result(combine_shader, blurred_bright_texture);
+}
+
+void GraphicsController::resize_bloom_buffers(int width, int height) {
+    m_bloom.resize(width, height);
 }
 }// namespace engine::graphics

@@ -64,7 +64,18 @@ void MainController::begin_draw() {
 }
 
 void MainController::draw() {
+    auto graphics = engine::core::Controller::get<engine::graphics::GraphicsController>();
+    auto resources = engine::core::Controller::get<engine::resources::ResourcesController>();
+
+    graphics->begin_bloom_capture();
     draw_scene();
+    graphics->end_bloom_capture();
+
+    auto blur_shader = resources->shader("blur");
+    uint32_t blurred_texture = graphics->bloom_blur(blur_shader, 10);
+
+    auto combine_shader = resources->shader("bloom_final");
+    graphics->draw_bloom_result(combine_shader, blurred_texture);
 }
 
 void MainController::end_draw() {
@@ -183,6 +194,7 @@ void MainController::draw_scene() {
 
     shader->set_vec3("spotLight.position", camera->Position);
     shader->set_vec3("spotLight.direction", camera->Front);
+    shader->set_float("bloomThreshold", bloom_threshold);
     shader->set_vec3("spotLight.color", glm::vec3(1.0f, 1.0f, 1.0f) * spot_light_intensity);
     shader->set_float("spotLight.cutOff", glm::cos(glm::radians(spot_light_cutoff_degrees)));
     shader->set_float("spotLight.outerCutOff", glm::cos(glm::radians(spot_light_outer_cutoff_degrees)));

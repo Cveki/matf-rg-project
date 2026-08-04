@@ -15,6 +15,7 @@ public:
     float spot_light_intensity = 0.25f;
     float spot_light_cutoff_degrees = 15.0f;
     float spot_light_outer_cutoff_degrees = 22.0f;
+    float bloom_threshold = 3.5f;
 
     void reset_trap();
 

@@ -25,13 +25,14 @@ void GUIController::draw() {
     auto graphics = engine::core::Controller::get<engine::graphics::GraphicsController>();
     auto main_controller = engine::core::Controller::get<app::MainController>();
     graphics->begin_gui();
-    ImGui::SetNextWindowSize(ImVec2(420, 220), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(420, 260), ImGuiCond_FirstUseEver);
     ImGui::Begin("Lighting settings");
     ImGui::ColorEdit3("Torch color", &main_controller->point_light_color.x);
     ImGui::SliderFloat("Torch intensity", &main_controller->point_light_intensity, 0.0f, 3.0f);
     ImGui::SliderFloat("Spotlight intensity", &main_controller->spot_light_intensity, 0.0f, 1.0f);
     ImGui::SliderFloat("Spotlight cutoff", &main_controller->spot_light_cutoff_degrees, 5.0f, 60.0f);
     ImGui::SliderFloat("Spotlight outer cutoff", &main_controller->spot_light_outer_cutoff_degrees, 5.0f, 70.0f);
+    ImGui::SliderFloat("Bloom threshold", &main_controller->bloom_threshold, 0.5f, 6.0f);
     ImGui::End();
     graphics->end_gui();
 }
