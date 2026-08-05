@@ -66,7 +66,7 @@ void PointShadow::end_capture(int screen_width, int screen_height) {
     CHECKED_GL_CALL(glViewport, 0, 0, screen_width, screen_height);
 }
 
-void PointShadow::destroy() {
+void PointShadow::terminate() {
     if (m_fbo) {
         CHECKED_GL_CALL(glDeleteFramebuffers, 1, &m_fbo);
         CHECKED_GL_CALL(glDeleteTextures, 1, &m_depth_cubemap);

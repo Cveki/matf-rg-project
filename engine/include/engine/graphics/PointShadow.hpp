@@ -21,7 +21,7 @@ public:
         return m_depth_cubemap;
     }
 
-    void destroy();
+    void terminate();
 
 private:
     uint32_t m_fbo{0};

@@ -3,8 +3,8 @@
 
 #include <engine/core/Controller.hpp>
 #include <engine/graphics/Bloom.hpp>
-#include <engine/graphics/PointShadow.hpp>
 #include <engine/graphics/Camera.hpp>
+#include <engine/graphics/PointShadow.hpp>
 #include <engine/platform/PlatformEventObserver.hpp>
 
 struct ImGuiContext;
@@ -48,13 +48,13 @@ public:
 
     void draw_skybox(const resources::Shader *shader, const resources::Skybox *skybox);
 
-    void begin_bloom_capture();
+    Bloom *bloom() {
+        return &m_bloom;
+    }
 
-    void end_bloom_capture();
-
-    uint32_t bloom_blur(const resources::Shader *blur_shader, int amount = 10);
-
-    void draw_bloom_result(const resources::Shader *combine_shader, uint32_t blurred_bright_texture);
+    PointShadow *point_shadow(int index) {
+        return &m_point_shadows[index];
+    }
 
     Camera *camera() {
         return &m_camera;
@@ -95,15 +95,6 @@ public:
     const OrthographicMatrixParams &orthographic_params() const {
         return m_ortho_params;
     }
-
-    void resize_bloom_buffers(int width, int height);
-
-    void begin_point_shadow_capture(int index, const glm::vec3 &light_position, float far_plane,
-                                    const resources::Shader *depth_shader);
-
-    void end_point_shadow_capture(int index);
-
-    uint32_t point_shadow_cubemap(int index) const;
 
 private:
     void initialize() override;

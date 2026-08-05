@@ -45,9 +45,9 @@ void GraphicsController::initialize() {
 }
 
 void GraphicsController::terminate() {
-    m_bloom.destroy();
-    m_point_shadows[0].destroy();
-    m_point_shadows[1].destroy();
+    m_bloom.terminate();
+    m_point_shadows[0].terminate();
+    m_point_shadows[1].terminate();
     if (ImGui::GetCurrentContext()) {
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
@@ -61,7 +61,7 @@ void GraphicsPlatformEventObserver::on_window_resize(int width, int height) {
     m_graphics->orthographic_params().Right = static_cast<float>(width);
     m_graphics->orthographic_params().Top = static_cast<float>(height);
     CHECKED_GL_CALL(glViewport, 0, 0, width, height);
-    m_graphics->resize_bloom_buffers(width, height);
+    m_graphics->bloom()->resize(width, height);
 }
 
 std::string_view GraphicsController::name() const {
@@ -92,39 +92,5 @@ void GraphicsController::draw_skybox(const resources::Shader *shader, const reso
     CHECKED_GL_CALL(glBindVertexArray, 0);
     CHECKED_GL_CALL(glDepthFunc, GL_LESS);
     CHECKED_GL_CALL(glBindTexture, GL_TEXTURE_CUBE_MAP, 0);
-}
-
-void GraphicsController::begin_bloom_capture() {
-    m_bloom.begin_capture();
-}
-
-void GraphicsController::end_bloom_capture() {
-    m_bloom.end_capture();
-}
-
-uint32_t GraphicsController::bloom_blur(const resources::Shader *blur_shader, int amount) {
-    return m_bloom.blur(blur_shader, amount);
-}
-
-void GraphicsController::draw_bloom_result(const resources::Shader *combine_shader, uint32_t blurred_bright_texture) {
-    m_bloom.render_result(combine_shader, blurred_bright_texture);
-}
-
-void GraphicsController::resize_bloom_buffers(int width, int height) {
-    m_bloom.resize(width, height);
-}
-
-void GraphicsController::begin_point_shadow_capture(int index, const glm::vec3 &light_position, float far_plane,
-                                                     const resources::Shader *depth_shader) {
-    m_point_shadows[index].begin_capture(light_position, far_plane, depth_shader);
-}
-
-void GraphicsController::end_point_shadow_capture(int index) {
-    m_point_shadows[index].end_capture(static_cast<int>(m_perspective_params.Width),
-                                       static_cast<int>(m_perspective_params.Height));
-}
-
-uint32_t GraphicsController::point_shadow_cubemap(int index) const {
-    return m_point_shadows[index].depth_cubemap();
 }
 }// namespace engine::graphics

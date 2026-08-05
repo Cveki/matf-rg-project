@@ -139,11 +139,16 @@ void Bloom::render_result(const resources::Shader *combine_shader, uint32_t blur
     CHECKED_GL_CALL(glDrawArrays, GL_TRIANGLES, 0, 6);
 }
 
-void Bloom::destroy() {
+void Bloom::terminate() {
     destroy_buffers();
     if (m_quad_vao) {
         CHECKED_GL_CALL(glDeleteVertexArrays, 1, &m_quad_vao);
         CHECKED_GL_CALL(glDeleteBuffers, 1, &m_quad_vbo);
     }
+}
+
+void Bloom::apply(const resources::Shader *blur_shader, const resources::Shader *combine_shader, int amount) {
+    uint32_t blurred_texture = blur(blur_shader, amount);
+    render_result(combine_shader, blurred_texture);
 }
 }// namespace engine::graphics

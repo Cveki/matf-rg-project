@@ -18,16 +18,18 @@ public:
 
     void end_capture();
 
-    uint32_t blur(const resources::Shader *blur_shader, int amount = 10);
+    void apply(const resources::Shader *blur_shader, const resources::Shader *combine_shader, int amount = 10);
 
-    void render_result(const resources::Shader *combine_shader, uint32_t blurred_bright_texture);
-
-    void destroy();
+    void terminate();
 
 private:
     void create_buffers(int width, int height);
 
     void destroy_buffers();
+
+    uint32_t blur(const resources::Shader *blur_shader, int amount);
+
+    void render_result(const resources::Shader *combine_shader, uint32_t blurred_bright_texture);
 
     int m_width{0};
     int m_height{0};
