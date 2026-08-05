@@ -23,6 +23,9 @@ in vec3 FragPos;
 in vec3 Normal;
 in vec2 TexCoords;
 uniform sampler2D texture_diffuse1;
+uniform samplerCube shadowMap1;
+uniform samplerCube shadowMap2;
+uniform float farPlane;
 uniform vec3 viewPos;
 uniform float bloomThreshold;
 struct PointLight {
@@ -45,7 +48,32 @@ struct SpotLight {
     float quadratic;
 };
 uniform SpotLight spotLight;
-vec3 calc_point_light(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir) {
+const vec3 sampleOffsetDirections[20] = vec3[](
+   vec3(1, 1, 1), vec3(1, -1, 1), vec3(-1, -1, 1), vec3(-1, 1, 1),
+   vec3(1, 1, -1), vec3(1, -1, -1), vec3(-1, -1, -1), vec3(-1, 1, -1),
+   vec3(1, 1, 0), vec3(1, -1, 0), vec3(-1, -1, 0), vec3(-1, 1, 0),
+   vec3(1, 0, 1), vec3(-1, 0, 1), vec3(1, 0, -1), vec3(-1, 0, -1),
+   vec3(0, 1, 1), vec3(0, -1, 1), vec3(0, 1, -1), vec3(0, -1, -1)
+);
+float calc_shadow(samplerCube shadowMap, vec3 fragPos, vec3 lightPos, vec3 viewPos) {
+    vec3 fragToLight = fragPos - lightPos;
+    float currentDepth = length(fragToLight);
+    float bias = 0.15;
+    float shadow = 0.0;
+    int samples = 20;
+    float viewDistance = length(viewPos - fragPos);
+    float diskRadius = (1.0 + (viewDistance / farPlane)) / 25.0;
+    for (int i = 0; i < samples; ++i) {
+        float closestDepth = texture(shadowMap, fragToLight + sampleOffsetDirections[i] * diskRadius).r;
+        closestDepth *= farPlane;
+        if (currentDepth - bias > closestDepth) {
+            shadow += 1.0;
+        }
+    }
+    shadow /= float(samples);
+    return shadow;
+}
+vec3 calc_point_light(PointLight light, samplerCube shadowMap, vec3 normal, vec3 fragPos, vec3 viewDir) {
     vec3 lightDir = normalize(light.position - fragPos);
     float diff = max(dot(normal, lightDir), 0.0);
     vec3 reflectDir = reflect(-lightDir, normal);
@@ -54,7 +82,8 @@ vec3 calc_point_light(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir)
     float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * distance * distance);
     vec3 diffuse = diff * light.color;
     vec3 specular = spec * 0.5 * light.color;
-    return (diffuse + specular) * attenuation;
+    float shadow = calc_shadow(shadowMap, fragPos, light.position, viewPos);
+    return (diffuse + specular) * attenuation * (1.0 - shadow);
 }
 vec3 calc_spot_light(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir) {
     vec3 lightDir = normalize(light.position - fragPos);
@@ -75,8 +104,8 @@ void main() {
     vec3 viewDir = normalize(viewPos - FragPos);
     vec3 texColor = texture(texture_diffuse1, TexCoords).rgb;
     vec3 ambient = 0.04 * texColor;
-    vec3 light_contribution = calc_point_light(pointLight1, normal, FragPos, viewDir);
-    light_contribution += calc_point_light(pointLight2, normal, FragPos, viewDir);
+    vec3 light_contribution = calc_point_light(pointLight1, shadowMap1, normal, FragPos, viewDir);
+    light_contribution += calc_point_light(pointLight2, shadowMap2, normal, FragPos, viewDir);
     light_contribution += calc_spot_light(spotLight, normal, FragPos, viewDir);
     vec3 result = ambient + light_contribution * texColor;
     FragColor = vec4(result, 1.0);

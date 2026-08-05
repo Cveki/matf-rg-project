@@ -19,7 +19,7 @@ ESC -> izlazak iz aplikacije
 - [x] Bloom with the use of HDR
 ### Group B:
 - [ ] Deferred Shading  
-- [ ] Point Shadows  
+- [x] Point Shadows  
 - [ ] SSAO
 ### Engine improvement:
 - [ ] ...

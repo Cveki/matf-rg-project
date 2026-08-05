@@ -37,6 +37,8 @@ static const int CRACKED_WALL_SIDE_A = 2;
 static const float CRACKED_WALL_OFFSET_A = -6.0f;
 static const int CRACKED_WALL_SIDE_B = 1;
 static const float CRACKED_WALL_OFFSET_B = 6.0f;
+
+static const float SHADOW_FAR_PLANE = 25.0f;
 }
 
 void MainController::initialize() {
@@ -66,6 +68,16 @@ void MainController::begin_draw() {
 void MainController::draw() {
     auto graphics = engine::core::Controller::get<engine::graphics::GraphicsController>();
     auto resources = engine::core::Controller::get<engine::resources::ResourcesController>();
+
+    auto depth_shader = resources->shader("point_shadow_depth");
+
+    graphics->begin_point_shadow_capture(0, TORCH1_POSITION, SHADOW_FAR_PLANE, depth_shader);
+    draw_scene_geometry(depth_shader);
+    graphics->end_point_shadow_capture(0);
+
+    graphics->begin_point_shadow_capture(1, TORCH2_POSITION, SHADOW_FAR_PLANE, depth_shader);
+    draw_scene_geometry(depth_shader);
+    graphics->end_point_shadow_capture(1);
 
     graphics->begin_bloom_capture();
     draw_scene();
@@ -201,6 +213,18 @@ void MainController::draw_scene() {
     shader->set_float("spotLight.constant", 1.0f);
     shader->set_float("spotLight.linear", 0.14f);
     shader->set_float("spotLight.quadratic", 0.07f);
+
+    shader->set_int("shadowMap1", 1);
+    shader->set_int("shadowMap2", 2);
+    shader->set_float("farPlane", SHADOW_FAR_PLANE);
+    engine::graphics::OpenGL::active_texture_cube_map(1, graphics->point_shadow_cubemap(0));
+    engine::graphics::OpenGL::active_texture_cube_map(2, graphics->point_shadow_cubemap(1));
+
+    draw_scene_geometry(shader);
+}
+
+void MainController::draw_scene_geometry(const engine::resources::Shader *shader) {
+    auto resources = engine::core::Controller::get<engine::resources::ResourcesController>();
 
     auto floor = resources->model("floor_textured");
     auto wall = resources->model("wall_textured");

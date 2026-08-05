@@ -3,6 +3,7 @@
 
 #include <engine/core/Controller.hpp>
 #include <engine/graphics/Bloom.hpp>
+#include <engine/graphics/PointShadow.hpp>
 #include <engine/graphics/Camera.hpp>
 #include <engine/platform/PlatformEventObserver.hpp>
 
@@ -97,6 +98,13 @@ public:
 
     void resize_bloom_buffers(int width, int height);
 
+    void begin_point_shadow_capture(int index, const glm::vec3 &light_position, float far_plane,
+                                    const resources::Shader *depth_shader);
+
+    void end_point_shadow_capture(int index);
+
+    uint32_t point_shadow_cubemap(int index) const;
+
 private:
     void initialize() override;
 
@@ -109,6 +117,7 @@ private:
     Camera m_camera{};
     ImGuiContext *m_imgui_context{};
     Bloom m_bloom{};
+    PointShadow m_point_shadows[2]{};
 };
 
 class GraphicsPlatformEventObserver final : public platform::PlatformEventObserver {

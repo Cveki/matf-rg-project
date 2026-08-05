@@ -33,6 +33,8 @@ void GraphicsController::initialize() {
     CHECKED_GL_CALL(glViewport, 0, 0, platform->window()->width(), platform->window()->height());
 
     m_bloom.initialize(platform->window()->width(), platform->window()->height());
+    m_point_shadows[0].initialize(1024);
+    m_point_shadows[1].initialize(1024);
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -44,6 +46,8 @@ void GraphicsController::initialize() {
 
 void GraphicsController::terminate() {
     m_bloom.destroy();
+    m_point_shadows[0].destroy();
+    m_point_shadows[1].destroy();
     if (ImGui::GetCurrentContext()) {
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
@@ -108,5 +112,19 @@ void GraphicsController::draw_bloom_result(const resources::Shader *combine_shad
 
 void GraphicsController::resize_bloom_buffers(int width, int height) {
     m_bloom.resize(width, height);
+}
+
+void GraphicsController::begin_point_shadow_capture(int index, const glm::vec3 &light_position, float far_plane,
+                                                     const resources::Shader *depth_shader) {
+    m_point_shadows[index].begin_capture(light_position, far_plane, depth_shader);
+}
+
+void GraphicsController::end_point_shadow_capture(int index) {
+    m_point_shadows[index].end_capture(static_cast<int>(m_perspective_params.Width),
+                                       static_cast<int>(m_perspective_params.Height));
+}
+
+uint32_t GraphicsController::point_shadow_cubemap(int index) const {
+    return m_point_shadows[index].depth_cubemap();
 }
 }// namespace engine::graphics

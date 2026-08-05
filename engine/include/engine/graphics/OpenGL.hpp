@@ -134,6 +134,8 @@ public:
     */
     static void clear_buffers();
 
+    static void active_texture_cube_map(int32_t texture_unit, uint32_t texture_id);
+
     /**
     * @brief Retrieve the shader compilation error log message.
     * @param shader_id Shader id for which the compilation failed.

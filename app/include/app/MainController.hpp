@@ -3,6 +3,10 @@
 #include <engine/core/Engine.hpp>
 #include <glm/glm.hpp>
 
+namespace engine::resources {
+class Shader;
+}
+
 namespace app {
 class MainController final : public engine::core::Controller {
 public:
@@ -36,6 +40,7 @@ private:
     void draw() override;
     void end_draw() override;
     void draw_scene();
+    void draw_scene_geometry(const engine::resources::Shader *shader);
     void update_camera();
     void update_trap();
 
