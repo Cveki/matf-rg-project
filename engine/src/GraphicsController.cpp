@@ -1,4 +1,3 @@
-
 // clang-format off
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -33,6 +32,10 @@ void GraphicsController::initialize() {
     platform->register_platform_event_observer(std::make_unique<GraphicsPlatformEventObserver>(this));
     CHECKED_GL_CALL(glViewport, 0, 0, platform->window()->width(), platform->window()->height());
 
+    m_bloom.initialize(platform->window()->width(), platform->window()->height());
+    m_point_shadows[0].initialize(1024);
+    m_point_shadows[1].initialize(1024);
+
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO &io = ImGui::GetIO();
@@ -42,6 +45,9 @@ void GraphicsController::initialize() {
 }
 
 void GraphicsController::terminate() {
+    m_bloom.terminate();
+    m_point_shadows[0].terminate();
+    m_point_shadows[1].terminate();
     if (ImGui::GetCurrentContext()) {
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
@@ -55,6 +61,7 @@ void GraphicsPlatformEventObserver::on_window_resize(int width, int height) {
     m_graphics->orthographic_params().Right = static_cast<float>(width);
     m_graphics->orthographic_params().Top = static_cast<float>(height);
     CHECKED_GL_CALL(glViewport, 0, 0, width, height);
+    m_graphics->bloom()->resize(width, height);
 }
 
 std::string_view GraphicsController::name() const {
@@ -83,7 +90,7 @@ void GraphicsController::draw_skybox(const resources::Shader *shader, const reso
     CHECKED_GL_CALL(glBindTexture, GL_TEXTURE_CUBE_MAP, skybox->texture());
     CHECKED_GL_CALL(glDrawArrays, GL_TRIANGLES, 0, 36);
     CHECKED_GL_CALL(glBindVertexArray, 0);
-    CHECKED_GL_CALL(glDepthFunc, GL_LESS);// set depth function back to default
+    CHECKED_GL_CALL(glDepthFunc, GL_LESS);
     CHECKED_GL_CALL(glBindTexture, GL_TEXTURE_CUBE_MAP, 0);
 }
 }// namespace engine::graphics
